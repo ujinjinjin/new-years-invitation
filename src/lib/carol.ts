@@ -44,7 +44,7 @@ const MOTIF: [string, number][] = [
 
 const BEAT = 1.15 // секунд на долю: медленно и спокойно
 const BAR = 4 * BEAT
-const VOLUME = 0.2
+const VOLUME = 0.6
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
@@ -63,12 +63,12 @@ const pick = <T>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)]
 function pad(c: AudioContext, out: AudioNode, notes: string[], when: number, dur: number) {
   for (const note of notes) {
     const o = c.createOscillator()
-    o.type = 'sine'
+    o.type = 'triangle' // богаче обертонами, слышно и на динамике телефона
     o.frequency.value = freq(note)
     o.detune.value = (Math.random() - 0.5) * 8
     const g = c.createGain()
     g.gain.setValueAtTime(0.0001, when)
-    g.gain.linearRampToValueAtTime(0.05, when + dur * 0.4)
+    g.gain.linearRampToValueAtTime(0.09, when + dur * 0.4)
     g.gain.linearRampToValueAtTime(0.0001, when + dur + 1.2)
     o.connect(g).connect(out)
     o.start(when)
@@ -81,7 +81,7 @@ function bell(c: AudioContext, out: AudioNode, note: string, when: number, vel =
   const g = c.createGain()
   g.connect(out)
   g.gain.setValueAtTime(0.0001, when)
-  g.gain.exponentialRampToValueAtTime(0.11 * vel, when + 0.03)
+  g.gain.exponentialRampToValueAtTime(0.3 * vel, when + 0.03)
   g.gain.exponentialRampToValueAtTime(0.0001, when + 2.6)
   for (const [mult, vol] of [
     [1, 1],
@@ -125,8 +125,14 @@ function scheduleBar(at: number) {
   barIndex++
 }
 
+function resumeIfNeeded() {
+  // iOS может перевести контекст в suspended/interrupted (блокировка экрана, звонок, вкладка в фоне)
+  if (ctx && playing && ctx.state !== 'running') void ctx.resume()
+}
+
 function loop() {
   if (!ctx || !playing) return
+  resumeIfNeeded()
   // планируем с запасом, чтобы не было пауз при троттлинге таймеров в фоне
   while (nextTime < ctx.currentTime + BAR * 1.5) {
     scheduleBar(nextTime)
@@ -164,6 +170,8 @@ export function startCarol() {
   tone.connect(master)
 
   playing = true
+  document.addEventListener('visibilitychange', resumeIfNeeded)
+  window.addEventListener('pointerdown', resumeIfNeeded)
   barIndex = 0
   scaleIdx = 3
   nextTime = ctx.currentTime + 0.15
@@ -172,6 +180,8 @@ export function startCarol() {
 
 export function stopCarol() {
   playing = false
+  document.removeEventListener('visibilitychange', resumeIfNeeded)
+  window.removeEventListener('pointerdown', resumeIfNeeded)
   window.clearTimeout(timer)
   void ctx?.close()
   ctx = null

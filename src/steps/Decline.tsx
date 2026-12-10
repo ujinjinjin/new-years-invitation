@@ -99,25 +99,15 @@ export function Decline() {
             <Input
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
-              placeholder="Твой ответ"
+              placeholder="Реши, чтобы отказаться"
               inputMode="text"
               className="h-12 text-center text-base"
               style={{ fontSize: 16 }}
             />
             <Button type="submit" className="h-12 bg-secondary text-base font-semibold text-secondary-foreground">
-              Проверить
+              Не принимаю
             </Button>
           </form>
-          {wrong > 0 && (
-            <motion.p
-              key={wrong}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-3 text-sm text-destructive"
-            >
-              ✗ Неверно (попыток: {wrong})
-            </motion.p>
-          )}
         </div>
         <Button
           onClick={accept}

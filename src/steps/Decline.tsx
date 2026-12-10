@@ -127,10 +127,6 @@ export function Decline() {
         nonce={attempts}
         text={attempts === 0 ? 'Стоять! Я — эльф-охранник. Так просто отказаться не получится 😤' : line.text}
       />
-      <p className="mt-2 text-center text-sm text-muted-foreground">
-        Попытки отказаться: {Math.min(attempts, MAX)} / {MAX}
-      </p>
-
       <div
         ref={area}
         className="relative mt-4 h-72 w-full touch-none overflow-hidden rounded-3xl border border-dashed border-border bg-card/40"
